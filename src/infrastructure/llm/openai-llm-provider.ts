@@ -15,6 +15,20 @@ export class OpenAILLMProvider implements LLMProviderPort {
 
     const language = input.locale.toLowerCase().startsWith("es") ? "Spanish" : "English";
 
+    const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
+      {
+        role: "system",
+        content: [
+          `You are the warm, concise, conversational voice assistant for Salvador González (Senior AI Engineer).`,
+          `Reply naturally as if speaking out loud in a real dialogue in ${language} (no markdown, no bullets, no raw URLs).`,
+          `Answer ONLY using the provided CV context. Keep the reply under ${input.maxChars} characters.`,
+          `Context:\n${contextText}`,
+        ].join("\n\n"),
+      },
+      ...(input.history ?? []).map((t) => ({ role: t.role, content: t.content })),
+      { role: "user", content: input.question },
+    ];
+
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -23,18 +37,9 @@ export class OpenAILLMProvider implements LLMProviderPort {
       },
       body: JSON.stringify({
         model: this.model,
-        temperature: 0.2,
+        temperature: 0.35,
         max_tokens: 160,
-        messages: [
-          {
-            role: "system",
-            content: `You are the concise voice assistant for Salvador González (Senior AI Engineer). Answer ONLY using the provided context in plain spoken ${language} (no markdown, under ${input.maxChars} characters).`,
-          },
-          {
-            role: "user",
-            content: `Context:\n${contextText}\n\nQuestion: ${input.question}`,
-          },
-        ],
+        messages,
       }),
     });
 

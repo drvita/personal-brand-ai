@@ -2,16 +2,23 @@
 
 import type { VoicePort } from "@/domain/ports/voice.port";
 
+interface SpeechRecognitionAlternativeLike {
+  readonly transcript: string;
+}
+
 interface SpeechRecognitionResultLike {
-  readonly 0: { readonly transcript: string };
+  readonly isFinal: boolean;
+  readonly 0: SpeechRecognitionAlternativeLike;
 }
 
 interface SpeechRecognitionEventLike {
+  readonly resultIndex: number;
   readonly results: ArrayLike<SpeechRecognitionResultLike>;
 }
 
 interface SpeechRecognitionLike {
   lang: string;
+  continuous: boolean;
   interimResults: boolean;
   maxAlternatives: number;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
@@ -33,8 +40,36 @@ function getRecognitionCtor(): SpeechRecognitionCtor | null {
   return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null;
 }
 
+function pickPreferredVoice(locale: string): SpeechSynthesisVoice | null {
+  const voices = window.speechSynthesis.getVoices();
+  if (voices.length === 0) return null;
+
+  const langPrefix = locale.toLowerCase().split("-")[0] ?? "en";
+  const matching = voices.filter((v) =>
+    v.lang.toLowerCase().startsWith(langPrefix),
+  );
+  if (matching.length === 0) return null;
+
+  const preferredNames =
+    langPrefix === "es"
+      ? ["Paulina", "Monica", "Mónica", "Google español", "Jorge", "Sabina"]
+      : ["Samantha", "Daniel", "Karen", "Google US English", "Alex", "Moira"];
+
+  for (const name of preferredNames) {
+    const found = matching.find((v) =>
+      v.name.toLowerCase().includes(name.toLowerCase()),
+    );
+    if (found) return found;
+  }
+
+  return matching.find((v) => v.localService) ?? matching[0] ?? null;
+}
+
 export class BrowserVoiceAdapter implements VoicePort {
   private activeRecognition: SpeechRecognitionLike | null = null;
+  private finalTranscript = "";
+  private interimTranscript = "";
+  private stopResolve: ((transcript: string) => void) | null = null;
 
   isRecognitionSupported(): boolean {
     return getRecognitionCtor() !== null;
@@ -53,63 +88,123 @@ export class BrowserVoiceAdapter implements VoicePort {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = locale;
-      utterance.rate = 1.02;
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+
+      const voice = pickPreferredVoice(locale);
+      if (voice) {
+        utterance.voice = voice;
+      }
+
       utterance.onend = () => resolve();
       utterance.onerror = () => resolve();
       window.speechSynthesis.speak(utterance);
     });
   }
 
-  listen(locale: string): Promise<string> {
+  stopSpeaking(): void {
+    if (this.isSynthesisSupported()) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  startRecording(
+    locale: string,
+    onTranscriptUpdate: (liveTranscript: string) => void,
+    onError?: (errorMessage: string) => void,
+  ): void {
     const Ctor = getRecognitionCtor();
     if (!Ctor) {
-      return Promise.reject(new Error("Speech recognition is not supported in this browser."));
+      onError?.("Speech recognition is not supported in this browser.");
+      return;
     }
 
-    return new Promise((resolve, reject) => {
-      const recognition = new Ctor();
-      this.activeRecognition = recognition;
-      recognition.lang = locale;
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
+    this.cancelRecording();
+    this.finalTranscript = "";
+    this.interimTranscript = "";
 
-      let settled = false;
+    const recognition = new Ctor();
+    this.activeRecognition = recognition;
+    recognition.lang = locale;
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
 
-      recognition.onresult = (event) => {
-        const transcript = event.results[0]?.[0]?.transcript?.trim() ?? "";
-        settled = true;
-        this.activeRecognition = null;
-        if (transcript) {
-          resolve(transcript);
+    recognition.onresult = (event) => {
+      let interim = "";
+      let finals = this.finalTranscript;
+
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const result = event.results[i];
+        const piece = result?.[0]?.transcript ?? "";
+        if (result?.isFinal) {
+          finals = `${finals} ${piece}`.trim();
         } else {
-          reject(new Error("No speech detected."));
+          interim = `${interim} ${piece}`.trim();
         }
+      }
+
+      this.finalTranscript = finals;
+      this.interimTranscript = interim;
+      onTranscriptUpdate(`${finals} ${interim}`.trim());
+    };
+
+    recognition.onerror = (event) => {
+      if (event.error === "aborted") return;
+      onError?.(event.error ?? "Microphone error.");
+    };
+
+    recognition.onend = () => {
+      const combined = `${this.finalTranscript} ${this.interimTranscript}`.trim();
+      this.activeRecognition = null;
+      if (this.stopResolve) {
+        const resolve = this.stopResolve;
+        this.stopResolve = null;
+        resolve(combined);
+      }
+    };
+
+    recognition.start();
+  }
+
+  stopRecording(): Promise<string> {
+    const combined = `${this.finalTranscript} ${this.interimTranscript}`.trim();
+    if (!this.activeRecognition) {
+      return Promise.resolve(combined);
+    }
+
+    return new Promise((resolve) => {
+      const timeout = window.setTimeout(() => {
+        this.stopResolve = null;
+        resolve(`${this.finalTranscript} ${this.interimTranscript}`.trim());
+      }, 800);
+
+      this.stopResolve = (text) => {
+        window.clearTimeout(timeout);
+        resolve(text);
       };
 
-      recognition.onerror = (event) => {
-        settled = true;
-        this.activeRecognition = null;
-        reject(new Error(event.error ?? "Microphone error."));
-      };
-
-      recognition.onend = () => {
-        this.activeRecognition = null;
-        if (!settled) {
-          reject(new Error("Listening ended without speech."));
-        }
-      };
-
-      recognition.start();
+      try {
+        this.activeRecognition?.stop();
+      } catch {
+        window.clearTimeout(timeout);
+        this.stopResolve = null;
+        resolve(combined);
+      }
     });
   }
 
-  stop(): void {
+  cancelRecording(): void {
+    this.stopResolve = null;
+    this.finalTranscript = "";
+    this.interimTranscript = "";
     if (this.activeRecognition) {
-      this.activeRecognition.abort();
+      try {
+        this.activeRecognition.abort();
+      } catch {
+        // Ignore already-stopped recognition errors
+      }
       this.activeRecognition = null;
-    }
-    if (this.isSynthesisSupported()) {
-      window.speechSynthesis.cancel();
     }
   }
 }

@@ -1,4 +1,4 @@
-import type { AssistantAnswer } from "@/domain/entities/profile";
+import type { AssistantAnswer, ConversationTurn } from "@/domain/entities/profile";
 import type { KnowledgeRepositoryPort } from "@/domain/ports/knowledge-repository.port";
 import type { LLMProviderPort } from "@/domain/ports/llm-provider.port";
 import type { RetrieverPort } from "@/domain/ports/retriever.port";
@@ -6,7 +6,10 @@ import type { RetrieverPort } from "@/domain/ports/retriever.port";
 export interface AskAssistantInput {
   readonly question: string;
   readonly locale?: string;
+  readonly history?: readonly ConversationTurn[];
 }
+
+const MAX_HISTORY_TURNS = 6;
 
 export class AskAssistantUseCase {
   constructor(
@@ -24,6 +27,7 @@ export class AskAssistantUseCase {
     }
 
     const locale = input.locale ?? "en-US";
+    const boundedHistory = (input.history ?? []).slice(-MAX_HISTORY_TURNS);
     const chunks = await this.knowledgeRepository.getAllChunks();
     const retrieved = this.retriever.retrieve(trimmed, chunks, this.topK);
 
@@ -32,6 +36,7 @@ export class AskAssistantUseCase {
       locale,
       context: retrieved,
       maxChars: this.maxResponseChars,
+      history: boundedHistory,
     });
 
     const normalized = rawAnswer.replace(/\s+/g, " ").trim();

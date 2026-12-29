@@ -13,14 +13,21 @@ export class GeminiLLMProvider implements LLMProviderPort {
       .map((item) => `[${item.chunk.title}]\n${item.chunk.content}`)
       .join("\n\n");
 
+    const historyText = (input.history ?? [])
+      .map((t) => `${t.role === "user" ? "Visitor" : "Assistant"}: ${t.content}`)
+      .join("\n");
+
     const language = input.locale.toLowerCase().startsWith("es") ? "Spanish" : "English";
     const prompt = [
-      `You are the concise voice assistant for Salvador González (Senior AI Engineer).`,
-      `Answer ONLY from the context below in plain spoken ${language} (no markdown, no bullets).`,
-      `Keep the response under ${input.maxChars} characters.`,
+      `You are the warm, concise, conversational voice assistant for Salvador González (Senior AI Engineer).`,
+      `Reply naturally as if speaking out loud in a real dialogue in ${language} (no markdown, no bullets, no raw URLs).`,
+      `Answer ONLY using the provided CV context. Keep the reply under ${input.maxChars} characters and feel free to invite a natural follow-up.`,
+      historyText ? `Recent conversation:\n${historyText}` : "",
       `Context:\n${contextText}`,
-      `Question: ${input.question}`,
-    ].join("\n\n");
+      `Latest question: ${input.question}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent?key=${encodeURIComponent(this.apiKey)}`;
     const response = await fetch(url, {
@@ -28,7 +35,7 @@ export class GeminiLLMProvider implements LLMProviderPort {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 160 },
+        generationConfig: { temperature: 0.35, maxOutputTokens: 160 },
       }),
     });
 

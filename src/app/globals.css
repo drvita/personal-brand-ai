@@ -52,3 +52,30 @@ body {
   border-color: #B8B8C2;
   transform: translateY(-2px);
 }
+
+@keyframes osx-progress-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.osx-loader-bar {
+  animation: osx-progress-slide 1.25s ease-in-out infinite;
+}
+
+@keyframes voice-bar-bounce {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.voice-bar {
+  transform-origin: center;
+  animation: voice-bar-bounce 0.85s ease-in-out infinite;
+}

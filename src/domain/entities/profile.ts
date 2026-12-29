@@ -68,6 +68,11 @@ export interface RetrievedChunk {
   readonly score: number;
 }
 
+export interface ConversationTurn {
+  readonly role: "user" | "assistant";
+  readonly content: string;
+}
+
 export interface AssistantAnswer {
   readonly answer: string;
   readonly sources: readonly string[];

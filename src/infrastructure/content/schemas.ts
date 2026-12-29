@@ -65,7 +65,13 @@ export const ragIndexSchema = z.object({
   chunks: z.array(knowledgeChunkSchema),
 });
 
+export const conversationTurnSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string().trim().min(1).max(400),
+});
+
 export const askRequestSchema = z.object({
   question: z.string().trim().min(2).max(400),
   locale: z.string().trim().min(2).max(16).optional(),
+  history: z.array(conversationTurnSchema).max(6).optional(),
 });

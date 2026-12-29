@@ -1,55 +1,56 @@
 export type ArcadeState =
-  | "IDLE"
+  | "OFF"
   | "GREETING"
-  | "LISTENING"
+  | "READY"
+  | "RECORDING"
   | "THINKING"
   | "SPEAKING"
   | "ERROR";
 
 export type ArcadeEvent =
-  | "PRESS"
+  | "START_SESSION"
   | "GREETING_END"
-  | "TRANSCRIPT_READY"
+  | "START_RECORDING"
+  | "SEND_TRANSCRIPT"
+  | "CANCEL_RECORDING"
   | "ANSWER_READY"
   | "SPEAKING_END"
-  | "FAIL"
-  | "RESET";
+  | "INTERRUPT"
+  | "END_SESSION"
+  | "FAIL";
 
 export interface ArcadeStateMeta {
   readonly label: string;
-  readonly hint: string;
   readonly colorHex: string;
 }
 
 export const ARCADE_STATE_META: Record<ArcadeState, ArcadeStateMeta> = {
-  IDLE: {
-    label: "IDLE",
-    hint: "Press to ask my CV by voice",
-    colorHex: "#E11D48",
+  OFF: {
+    label: "STANDBY",
+    colorHex: "#6E6E73",
   },
   GREETING: {
     label: "GREETING",
-    hint: "Playing greeting...",
     colorHex: "#D97706",
   },
-  LISTENING: {
-    label: "LISTENING",
-    hint: "Listening to your question...",
+  READY: {
+    label: "READY",
+    colorHex: "#E11D48",
+  },
+  RECORDING: {
+    label: "RECORDING",
     colorHex: "#16A34A",
   },
   THINKING: {
     label: "THINKING",
-    hint: "Searching CV knowledge (RAG)...",
     colorHex: "#0071E3",
   },
   SPEAKING: {
     label: "SPEAKING",
-    hint: "Speaking answer...",
     colorHex: "#D97706",
   },
   ERROR: {
     label: "ERROR",
-    hint: "Tap again to retry",
     colorHex: "#71717A",
   },
 };
@@ -58,32 +59,39 @@ export function transitionArcadeState(
   current: ArcadeState,
   event: ArcadeEvent,
 ): ArcadeState {
-  if (event === "RESET") {
-    return "IDLE";
+  if (event === "END_SESSION") {
+    return "OFF";
   }
 
   switch (current) {
-    case "IDLE":
-      return event === "PRESS" ? "GREETING" : current;
+    case "OFF":
+      return event === "START_SESSION" ? "GREETING" : current;
     case "GREETING":
-      if (event === "GREETING_END") return "LISTENING";
-      if (event === "PRESS") return "IDLE";
+      if (event === "GREETING_END" || event === "INTERRUPT") return "READY";
       if (event === "FAIL") return "ERROR";
       return current;
-    case "LISTENING":
-      if (event === "TRANSCRIPT_READY") return "THINKING";
-      if (event === "PRESS") return "IDLE";
+    case "READY":
+      if (event === "START_RECORDING") return "RECORDING";
+      if (event === "SEND_TRANSCRIPT") return "THINKING";
+      if (event === "FAIL") return "ERROR";
+      return current;
+    case "RECORDING":
+      if (event === "SEND_TRANSCRIPT") return "THINKING";
+      if (event === "CANCEL_RECORDING" || event === "INTERRUPT") return "READY";
       if (event === "FAIL") return "ERROR";
       return current;
     case "THINKING":
       if (event === "ANSWER_READY") return "SPEAKING";
+      if (event === "INTERRUPT") return "READY";
       if (event === "FAIL") return "ERROR";
       return current;
     case "SPEAKING":
-      if (event === "SPEAKING_END" || event === "PRESS") return "IDLE";
+      if (event === "SPEAKING_END" || event === "INTERRUPT") return "READY";
       if (event === "FAIL") return "ERROR";
       return current;
     case "ERROR":
-      return event === "PRESS" ? "GREETING" : current;
+      if (event === "START_RECORDING" || event === "INTERRUPT") return "READY";
+      if (event === "START_SESSION") return "GREETING";
+      return current;
   }
 }
