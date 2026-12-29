@@ -1,40 +1,51 @@
-# Personal Brand AI — Interactive CV & Arcade Voice RAG
+# Personal Brand AI — Interactive CV & Voice RAG Landing Page
 
-> **Estado:** Arquitectura, harness agéntico y especificaciones listas. Implementación en pausa hasta cargar el contenido definitivo del perfil.
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-0F766E.svg)](LICENSE)
 
-Página de marca personal y CV interactivo diseñada para desplegarse a **costo \$0 en Vercel (Hobby)**, combinando un recorrido editorial activado por *scroll* con un **asistente virtual operado únicamente por voz** mediante un botón físico estilo máquina arcade respaldado por **RAG**.
+Interactive personal brand landing page and verifiable portfolio for **Salvador González — Senior AI Engineer & Systems Architect**, designed for **\$0 serverless hosting on Vercel (Hobby)**.
 
-## Características principales (Planificadas)
+Features a clean **post-2000s desktop aesthetic** (zero gradients, zero third-party logos), a reusable **Profile Avatar**, downloadable **CV PDF**, **6 verifiable public AI repositories**, and a **voice-first RAG assistant** backed by a Git-as-CMS static index.
 
-- **CV Editorial *Scroll-Driven*:** Transiciones entre secciones del perfil mediante *scroll*, respetando `prefers-reduced-motion` y rendimiento móvil.
-- **Botón Arcade de Voz (sin chat de texto):** Al presionarlo reproduce un saludo de asistencia, cambia de color según su máquina de estados (`IDLE → GREETING → LISTENING → THINKING → SPEAKING`) y responde preguntas sobre el CV con Web Speech API del navegador.
-- **RAG sin UI de administración (Git-as-CMS):** Toda la información vive en `content/` (Markdown/YAML). Al hacer `git push`, un script `prebuild` valida con Zod e indexa el contenido en un artefacto estático embebido en Vercel (BM25/TF-IDF gratuito por defecto; embeddings opcionales).
-- **Arquitectura Hexagonal (*Ports & Adapters*):** Núcleo de dominio desacoplado de Next.js, del repositorio de conocimiento (`StaticJsonKnowledgeRepository` hoy → Neon `pgvector` / Turso mañana) y del proveedor de IA (`Mock`, `Gemini`, `OpenAI`).
-- **Identidad visual propia (sin degradados):** Paleta plana *Swiss Editorial + Tactile Arcade* (`#F4F3EE` / `#FFFFFF` / `#141414` / `#2563EB` + botón arcade sólido).
+## Key Features
 
-## Documentación
+- **Hexagonal Architecture (*Ports & Adapters*):** Pure `src/domain/` and `src/application/` layers decoupled from Next.js, enforced automatically by `dependency-cruiser`.
+- **Voice RAG Console (`IDLE → GREETING → LISTENING → THINKING → SPEAKING`):** Tactile push-to-talk button powered by Web Speech API (with sample-prompt fallback for browsers without mic permissions) and accessible `aria-live` subtitles toggle.
+- **Git-as-CMS RAG (`prebuild`):** Edit `content/profile.json` or `content/knowledge/*.md` and push — `scripts/build-rag-index.ts` validates with Zod and rebuilds `src/generated/rag-index.json` using deterministic BM25 lexical retrieval (`\$0`, no database required).
+- **Multi-LLM Support:** Runs in `mock` mode out of the box (grounded directly in retrieved CV chunks); switch to `gemini` or `openai` via server-only environment variables.
+- **Reusable Modular Components:** `ProfileAvatar`, `CvDownloadButton`, `WindowChromeBar`, `ProofOfWorkGrid`, `CapabilitiesGrid`, `TrackRecordSection`, `ContactSection`, and `VoiceConsoleWindow`.
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — Diseño Problem-First, capas hexagonales, diagramas C4/secuencia, Fitness Functions y directrices visuales.
-- [CHANGELOG.md](./CHANGELOG.md) — Historial de cambios bajo Keep a Changelog 1.1.0.
-- [AGENTS.md](./AGENTS.md) — Punto de entrada para agentes de desarrollo.
+## Quickstart
 
-## Variables de entorno (Referencia)
+```bash
+npm install
+npm run dev
+```
 
-| Variable | Requerida | Descripción |
-| :--- | :--- | :--- |
-| `LLM_PROVIDER` | No (`mock`) | Proveedor de respuestas del asistente: `mock`, `gemini` o `openai`. |
-| `GEMINI_API_KEY` | Si usa Gemini | API key del servidor para Gemini. |
-| `OPENAI_API_KEY` | Si usa OpenAI | API key del servidor para OpenAI. |
-| `EMBEDDING_API_KEY` | No | Opcional; si se omite, el RAG usa recuperación léxica BM25/TF-IDF gratuita. |
-| `ASSISTANT_GREETING_TEXT` | No | Texto de saludo inicial del botón arcade. |
-| `NEXT_PUBLIC_SITE_URL` | No | URL pública del sitio en Vercel o dominio propio. |
+Open `http://localhost:3000`.
 
-## Flujo de actualización del CV (sin UI)
+## Quality Gates (Fitness Functions)
 
-1. Editar o agregar archivos Markdown/YAML en `content/`.
-2. Ejecutar `git commit` y `git push` a la rama principal.
-3. Vercel ejecuta `prebuild`, valida los esquemas con Zod, reconstruye el índice RAG y despliega de forma atómica.
+```bash
+npm run prebuild   # Validate content/ with Zod and generate src/generated/rag-index.json
+npm run typecheck  # Strict TypeScript (tsc --noEmit)
+npm run lint       # ESLint (Next.js + React 19 rules)
+npm run dep:check  # dependency-cruiser (0 violations, 0 cycles)
+npm test           # Vitest unit tests
+npm run build      # Production Next.js build
+```
 
-## Licencia
+## Updating Content (No Admin UI)
 
-Distribuido bajo la licencia [Apache License 2.0](./LICENSE).
+1. Edit `content/profile.json` or add Markdown files under `content/knowledge/`.
+2. Replace `public/cv/Salvador_Gonzalez_AI_Engineer_CV.pdf` or `public/images/salvador-profile.png` when needed.
+3. Commit and push — Vercel runs `prebuild`, validates schemas, rebuilds the RAG index, and deploys atomically.
+
+## Environment Variables
+
+See [`.env.example`](.env.example): `LLM_PROVIDER` (`mock` | `gemini` | `openai`), `GEMINI_API_KEY`, `OPENAI_API_KEY`, `ASSISTANT_MAX_RESPONSE_CHARS`, `RATE_LIMIT_MAX_PER_MIN`, `NEXT_PUBLIC_SITE_URL`.
+
+## Documentation & License
+
+- Architecture Blueprint: [ARCHITECTURE.md](./ARCHITECTURE.md)
+- Changelog: [CHANGELOG.md](./CHANGELOG.md)
+- Licensed under [Apache License 2.0](./LICENSE).
