@@ -42,6 +42,12 @@ function main(): void {
   const profileRaw = JSON.parse(fs.readFileSync(profilePath, "utf8"));
   const profile = profileSchema.parse(profileRaw);
 
+  const profileEsPath = path.join(CONTENT_DIR, "profile.es.json");
+  if (fs.existsSync(profileEsPath)) {
+    const profileEsRaw = JSON.parse(fs.readFileSync(profileEsPath, "utf8"));
+    profileSchema.parse(profileEsRaw);
+  }
+
   const chunks: KnowledgeChunk[] = [];
 
   if (fs.existsSync(KNOWLEDGE_DIR)) {

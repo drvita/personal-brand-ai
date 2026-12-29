@@ -1,3 +1,5 @@
+export type SupportedLang = "en" | "es";
+
 export interface ProjectItem {
   readonly id: string;
   readonly title: string;

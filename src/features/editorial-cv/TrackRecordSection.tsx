@@ -1,22 +1,41 @@
-import type { PrincipleItem, TrackRecordItem } from "@/domain/entities/profile";
+import type {
+  PrincipleItem,
+  SupportedLang,
+  TrackRecordItem,
+} from "@/domain/entities/profile";
 
 interface TrackRecordSectionProps {
   trackRecord: readonly TrackRecordItem[];
   principles: readonly PrincipleItem[];
+  lang: SupportedLang;
 }
+
+const LABELS = {
+  en: {
+    eyebrow: "SYS.04 — TRACK RECORD & PRINCIPLES",
+    heading: "Engineering Rigor Backed by 20+ Years",
+  },
+  es: {
+    eyebrow: "SYS.04 — TRAYECTORIA Y PRINCIPIOS",
+    heading: "Rigor de Ingeniería con 20+ Años de Experiencia",
+  },
+} as const;
 
 export function TrackRecordSection({
   trackRecord,
   principles,
+  lang,
 }: TrackRecordSectionProps) {
+  const t = LABELS[lang];
+
   return (
     <section id="experience" className="mx-auto max-w-6xl px-5 py-14 space-y-10">
       <div>
         <p className="font-mono-tech text-[11px] font-medium uppercase tracking-wider text-[#0071E3]">
-          SYS.04 — TRACK RECORD &amp; PRINCIPLES
+          {t.eyebrow}
         </p>
         <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#1D1D1F] sm:text-3xl">
-          Engineering Rigor Backed by 20+ Years
+          {t.heading}
         </h2>
       </div>
 

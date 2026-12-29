@@ -1,14 +1,31 @@
 import { ArrowDownRight } from "lucide-react";
-import type { ProfileData } from "@/domain/entities/profile";
+import type { ProfileData, SupportedLang } from "@/domain/entities/profile";
 import { VoiceConsoleWindow } from "@/features/arcade-assistant/VoiceConsoleWindow";
 import { CvDownloadButton } from "./CvDownloadButton";
 import { ProfileAvatar } from "./ProfileAvatar";
 
 interface HeroSectionProps {
   profile: ProfileData;
+  lang: SupportedLang;
+  voiceLocale: "en-US" | "es-MX";
 }
 
-export function HeroSection({ profile }: HeroSectionProps) {
+const LABELS = {
+  en: {
+    explore: "Explore 6 Live Systems",
+    downloadCv: "Download CV",
+    hire: "Hire or Start a Project",
+  },
+  es: {
+    explore: "Ver 6 Sistemas Reales",
+    downloadCv: "Descargar CV",
+    hire: "Contratar o Iniciar Proyecto",
+  },
+} as const;
+
+export function HeroSection({ profile, lang, voiceLocale }: HeroSectionProps) {
+  const t = LABELS[lang];
+
   return (
     <section
       id="top"
@@ -48,25 +65,25 @@ export function HeroSection({ profile }: HeroSectionProps) {
               href="#proof-of-work"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0071E3] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#0062C4] transition-colors"
             >
-              <span>Explore 6 Live Systems</span>
+              <span>{t.explore}</span>
               <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <CvDownloadButton
               href={profile.cvUrl}
               fileName={profile.cvFileName}
-              label="Download CV"
+              label={t.downloadCv}
             />
             <a
               href="#contact"
               className="inline-flex items-center justify-center rounded-full px-4 py-2.5 text-sm font-medium text-[#0071E3] hover:underline"
             >
-              Hire or Start a Project
+              {t.hire}
             </a>
           </div>
         </div>
 
         <div className="lg:col-span-5">
-          <VoiceConsoleWindow />
+          <VoiceConsoleWindow locale={voiceLocale} />
         </div>
       </div>
     </section>

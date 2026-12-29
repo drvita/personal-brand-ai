@@ -1,18 +1,32 @@
-import type { CapabilityItem } from "@/domain/entities/profile";
+import type { CapabilityItem, SupportedLang } from "@/domain/entities/profile";
 
 interface CapabilitiesGridProps {
   capabilities: readonly CapabilityItem[];
+  lang: SupportedLang;
 }
 
-export function CapabilitiesGrid({ capabilities }: CapabilitiesGridProps) {
+const LABELS = {
+  en: {
+    eyebrow: "SYS.03 — CAPABILITIES",
+    heading: "What I Architect & Deliver",
+  },
+  es: {
+    eyebrow: "SYS.03 — CAPACIDADES",
+    heading: "Lo que Diseño y Entrego",
+  },
+} as const;
+
+export function CapabilitiesGrid({ capabilities, lang }: CapabilitiesGridProps) {
+  const t = LABELS[lang];
+
   return (
     <section id="capabilities" className="mx-auto max-w-6xl px-5 py-14">
       <div className="mb-8">
         <p className="font-mono-tech text-[11px] font-medium uppercase tracking-wider text-[#0071E3]">
-          SYS.03 — CAPABILITIES
+          {t.eyebrow}
         </p>
         <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#1D1D1F] sm:text-3xl">
-          What I Architect &amp; Deliver
+          {t.heading}
         </h2>
       </div>
 

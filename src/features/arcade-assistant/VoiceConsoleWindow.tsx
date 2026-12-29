@@ -12,8 +12,6 @@ import {
 import { WindowChromeBar } from "@/features/editorial-cv/WindowChromeBar";
 import { BrowserVoiceAdapter } from "@/infrastructure/voice/browser-voice-adapter";
 
-type LocaleOption = "en-US" | "es-MX";
-
 interface LogEntry {
   readonly id: number;
   readonly role: "user" | "assistant";
@@ -76,10 +74,13 @@ const COPY = {
   },
 } as const;
 
-export function VoiceConsoleWindow() {
-  const [locale, setLocale] = useState<LocaleOption>("en-US");
+interface VoiceConsoleWindowProps {
+  locale: "en-US" | "es-MX";
+}
+
+export function VoiceConsoleWindow({ locale }: VoiceConsoleWindowProps) {
   const [state, setState] = useState<ArcadeState>("OFF");
-  const [subtitlesOn, setSubtitlesOn] = useState(true);
+  const [subtitlesOn, setSubtitlesOn] = useState(false);
   const [liveTranscript, setLiveTranscript] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [log, setLog] = useState<readonly LogEntry[]>([]);
@@ -292,19 +293,18 @@ export function VoiceConsoleWindow() {
     [sendTranscriptToAgent],
   );
 
-  const toggleLocale = useCallback(
-    (next: LocaleOption) => {
-      if (next === locale) return;
-      voiceRef.current?.stopSpeaking();
-      voiceRef.current?.cancelRecording();
-      setLocale(next);
-      setLiveTranscript("");
-      if (getCurrentState() !== "OFF") {
-        dispatch("INTERRUPT");
-      }
-    },
-    [dispatch, locale],
-  );
+  useEffect(() => {
+    voiceRef.current?.stopSpeaking();
+    voiceRef.current?.cancelRecording();
+    if (stateRef.current !== "OFF") {
+      stateRef.current = "READY";
+      const timer = window.setTimeout(() => {
+        setLiveTranscript("");
+        setState("READY");
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
+  }, [locale]);
 
   return (
     <div className="osx-window rounded-[14px] overflow-hidden">
@@ -326,24 +326,6 @@ export function VoiceConsoleWindow() {
             >
               {providerMode === "live" ? "LIVE AI" : "DEMO"}
             </span>
-
-            <div className="inline-flex rounded-full border border-[#D2D2D7] bg-white p-0.5 font-mono-tech text-[10px]">
-              {(["en-US", "es-MX"] as const).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => toggleLocale(opt)}
-                  className={`rounded-full px-1.5 py-0.5 font-medium transition-colors cursor-pointer ${
-                    locale === opt
-                      ? "bg-[#0071E3] text-white"
-                      : "text-[#6E6E73] hover:text-[#1D1D1F]"
-                  }`}
-                  aria-pressed={locale === opt}
-                >
-                  {opt === "en-US" ? "EN" : "ES"}
-                </button>
-              ))}
-            </div>
 
             <button
               type="button"

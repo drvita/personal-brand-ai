@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { KnowledgeChunk, ProfileData, RagIndex } from "@/domain/entities/profile";
+import type { KnowledgeChunk, ProfileData, RagIndex, SupportedLang } from "@/domain/entities/profile";
 import type { KnowledgeRepositoryPort } from "@/domain/ports/knowledge-repository.port";
 import { loadProfileSync } from "@/infrastructure/content/fs-profile-loader";
 import { ragIndexSchema } from "@/infrastructure/content/schemas";
@@ -8,8 +8,8 @@ import { ragIndexSchema } from "@/infrastructure/content/schemas";
 let cachedIndex: RagIndex | null = null;
 
 export class StaticJsonKnowledgeRepository implements KnowledgeRepositoryPort {
-  async getProfile(): Promise<ProfileData> {
-    return loadProfileSync();
+  async getProfile(lang: SupportedLang = "en"): Promise<ProfileData> {
+    return loadProfileSync(lang);
   }
 
   async getRagIndex(): Promise<RagIndex> {

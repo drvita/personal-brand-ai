@@ -1,7 +1,7 @@
-import type { KnowledgeChunk, ProfileData, RagIndex } from "../entities/profile";
+import type { KnowledgeChunk, ProfileData, RagIndex, SupportedLang } from "../entities/profile";
 
 export interface KnowledgeRepositoryPort {
-  getProfile(): Promise<ProfileData>;
+  getProfile(lang?: SupportedLang): Promise<ProfileData>;
   getRagIndex(): Promise<RagIndex>;
   getAllChunks(): Promise<readonly KnowledgeChunk[]>;
 }

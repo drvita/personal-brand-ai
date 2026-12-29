@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "name": "Salvador González",
+  "shortMark": "SG // AI.ENG",
+  "role": "Senior AI Engineer & Arquitecto de Sistemas",
+  "eyebrow": "SYS.01 — SENIOR AI ENGINEER · 20+ AÑOS EN SOFTWARE",
+  "headline": "Sistemas de IA en Producción y Agentes Autónomos",
+  "summary": "Diseño y llevo a producción agentes LLM, pipelines RAG, sistemas de visión por computadora en Edge y productos full-stack con Python/FastAPI y Next.js — respaldado por más de 20 años construyendo software.",
+  "location": "Ciudad de México, México · Remoto / Híbrido",
+  "availability": "DISPONIBLE · CDMX / REMOTO",
+  "email": "salvadorgelz@gmail.com",
+  "linkedinUrl": "https://www.linkedin.com/in/salvadorgonzalez-data/",
+  "githubUrl": "https://github.com/drvita",
+  "avatarUrl": "/images/salvador-profile.png",
+  "cvUrl": "/cv/Salvador_Gonzalez_AI_Engineer_CV.pdf",
+  "cvFileName": "Salvador_Gonzalez_AI_Engineer_CV.pdf",
+  "projects": [
+    {
+      "id": "PRJ-01",
+      "title": "TalentFlow AI",
+      "subtitle": "Plataforma Multi-Rol de Entrevistas con IA",
+      "outcome": "Automatiza el filtrado de candidatos con matching semántico CV–vacante (pgvector), evaluaciones en tiempo real por voz/texto y agente en Telegram con LangGraph y guardrails de producción.",
+      "architecture": "Service-Based Architecture",
+      "stack": ["FastAPI", "LangGraph", "pgvector", "Next.js 16", "Redis"],
+      "repoUrl": "https://github.com/drvita/iqmx-interviews-ai"
+    },
+    {
+      "id": "PRJ-02",
+      "title": "SpeakReady AI",
+      "subtitle": "Coach Voice-First de Entrevistas Técnicas",
+      "outcome": "Orquesta un pipeline de 3 agentes (analizador de CV, entrevistador por voz en inglés y coach evaluador en español) con seguimiento progressDelta y BYOK privado multi-LLM.",
+      "architecture": "Clean Architecture · Multi-LLM BYOK",
+      "stack": ["Next.js 16", "TypeScript", "Drizzle ORM", "BYOK", "Voice AI"],
+      "repoUrl": "https://github.com/drvita/interview-coach-ai"
+    },
+    {
+      "id": "PRJ-03",
+      "title": "Sakura Bistro",
+      "subtitle": "Harness Omnicanal de Agentes IA",
+      "outcome": "Un solo núcleo agnóstico de framework gestiona RAG de menú, carrito y pedidos en WhatsApp Cloud API, Telegram y Web Chat, con carga opcional de herramientas MCP.",
+      "architecture": "Hexagonal Architecture · MCP",
+      "stack": ["FastAPI", "LangGraph", "MCP", "SQLAlchemy 2.0", "Docker"],
+      "repoUrl": "https://github.com/drvita/python-agent-restaurants"
+    },
+    {
+      "id": "PRJ-04",
+      "title": "Smart Surveillance",
+      "subtitle": "Plataforma Híbrida Edge + Central HITL y MCP",
+      "outcome": "Reduce ancho de banda y falsas alarmas filtrando video en Edge con YOLO11n y enviando ráfagas verificadas a una consola SOC PWA con ONNX/pgvector y servidor MCP de solo lectura.",
+      "architecture": "Two-Plane Edge/Central · HITL",
+      "stack": ["YOLO11n", "ONNX Runtime", "FastAPI", "pgvector", "MCP"],
+      "repoUrl": "https://github.com/drvita/traffic-model-telemetrics"
+    },
+    {
+      "id": "PRJ-05",
+      "title": "PulseBoard AI",
+      "subtitle": "Analítica Social y Reportes Ejecutivos con IA",
+      "outcome": "Convierte métricas sociales de 28 días en diagnósticos automáticos y reportes estratégicos con Modo Demo en 1 clic y privacidad BYOK en sessionStorage.",
+      "architecture": "Clean Architecture · Feature-Based UI",
+      "stack": ["FastAPI", "Next.js 16", "TypeScript", "Alembic", "BYOK"],
+      "repoUrl": "https://github.com/drvita/iqmx_fb_page_admin"
+    },
+    {
+      "id": "PRJ-06",
+      "title": "Qwen3 Voice Studio",
+      "subtitle": "Clonación de Voz y TTS Local-First",
+      "outcome": "Estudio privado de clonación de voz y síntesis con Qwen3-ASR/TTS, modo mock sin GPU para evaluación rápida y límites de 3 capas verificados con import-linter.",
+      "architecture": "3-Tier Modular Monolith",
+      "stack": ["FastAPI", "Qwen3-TTS", "Qwen3-ASR", "Python", "Docker"],
+      "repoUrl": "https://github.com/drvita/AI_clone_voice"
+    }
+  ],
+  "capabilities": [
+    {
+      "index": "01",
+      "title": "Sistemas LLM y Multi-Agente",
+      "description": "Flujos con estado en LangGraph, máquinas de estados explícitas, orquestación de tool-calling e integración de servidores y clientes MCP."
+    },
+    {
+      "index": "02",
+      "title": "RAG en Producción y Búsqueda Vectorial",
+      "description": "Recuperación híbrida léxica/vectorial con PostgreSQL pgvector, chunking de documentos, citas verificables y proveedores BYOK sin lock-in."
+    },
+    {
+      "index": "03",
+      "title": "Backend Escalable y Edge AI",
+      "description": "Microservicios asíncronos en Python/FastAPI, colas Redis, visión por computadora en Edge (YOLO11n / ONNX), Docker CI/CD y despliegues en AWS y GCP."
+    },
+    {
+      "index": "04",
+      "title": "Productos Full-Stack con IA",
+      "description": "Arquitecturas Clean/Hexagonal junto a interfaces rápidas y accesibles en Next.js y TypeScript verificadas con Fitness Functions."
+    }
+  ],
+  "trackRecord": [
+    {
+      "label": "Experiencia",
+      "value": "20+ Años",
+      "detail": "Construyendo y escalando software en producción, APIs distribuidas y sistemas modernos de IA."
+    },
+    {
+      "label": "Arquitectura",
+      "value": "Clean y Hexagonal",
+      "detail": "Núcleos desacoplados verificados con import-linter, dependency-cruiser, tipado estricto y pruebas automatizadas."
+    },
+    {
+      "label": "Formación",
+      "value": "Ing. en Informática · LAE",
+      "detail": "Universidad de Colima (2002) y UNADMéxico (2016–2022), además de especialización continua en Cloud e IA."
+    },
+    {
+      "label": "Idiomas",
+      "value": "ES Nativo · EN B1",
+      "detail": "Español (Nativo) e Inglés (B1 Intermedio) para colaboración en equipos de ingeniería internacionales."
+    }
+  ],
+  "principles": [
+    {
+      "index": "01",
+      "title": "Evidencia Comprobable sobre Discursos",
+      "description": "Cada habilidad que menciono está respaldada por un repositorio público Apache 2.0 con modo demo ejecutable y quality gates en verde."
+    },
+    {
+      "index": "02",
+      "title": "Serving Asíncrono, Colas y Estados",
+      "description": "Desacoplo la inferencia lenta de LLMs con FastAPI, Redis y máquinas de estados explícitas para mantener sistemas predecibles y resilientes."
+    },
+    {
+      "index": "03",
+      "title": "Privacidad, Costos y Cero Lock-In",
+      "description": "Claves BYOK solo en sesión, alternativas local-first, validaciones de arranque en producción y puertos agnósticos de proveedor LLM."
+    }
+  ]
+}
