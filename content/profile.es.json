@@ -12,8 +12,8 @@
   "linkedinUrl": "https://www.linkedin.com/in/salvadorgonzalez-data/",
   "githubUrl": "https://github.com/drvita",
   "avatarUrl": "/images/salvador-profile.png",
-  "cvUrl": "/cv/Salvador_Gonzalez_AI_Engineer_CV.pdf",
-  "cvFileName": "Salvador_Gonzalez_AI_Engineer_CV.pdf",
+  "cvUrl": "/cv/Salvador_Gonzalez_AI_Engineer_CV_ES.pdf",
+  "cvFileName": "Salvador_Gonzalez_AI_Engineer_CV_ES.pdf",
   "projects": [
     {
       "id": "PRJ-01",
@@ -105,8 +105,8 @@
     },
     {
       "label": "Formación",
-      "value": "Lic. en Administración (LAE)",
-      "detail": "UNADMéxico (2016–2022), además de especialización continua en Cloud e IA."
+      "value": "LAE Administración (PyMEs)",
+      "detail": "UnADM (2015–2022, estudios concluidos), además de especialización continua en Cloud e IA."
     },
     {
       "label": "Idiomas",

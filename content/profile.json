@@ -13,7 +13,7 @@
   "githubUrl": "https://github.com/drvita",
   "avatarUrl": "/images/salvador-profile.png",
   "cvUrl": "/cv/Salvador_Gonzalez_AI_Engineer_CV.pdf",
-  "cvFileName": "Salvador_Gonzalez_AI_Engineer_CV.pdf",
+  "cvFileName": "Salvador_Gonzalez_AI_Engineer_CV_EN.pdf",
   "projects": [
     {
       "id": "PRJ-01",
@@ -105,8 +105,8 @@
     },
     {
       "label": "Education",
-      "value": "B.A. Business Administration",
-      "detail": "UNADMéxico (2016–2022), plus continuous Cloud & AI engineering specializations."
+      "value": "Business Administration (SMEs)",
+      "detail": "UnADM (2015–2022, coursework completed), plus continuous Cloud & AI specializations."
     },
     {
       "label": "Languages",
