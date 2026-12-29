@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+  <rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1.5"/>
+  <path d="M2.25 8.5C2.25 5.048 5.048 2.25 8.5 2.25H23.5C26.952 2.25 29.75 5.048 29.75 8.5V10.5H2.25V8.5Z" fill="#FAFAFC"/>
+  <line x1="2.25" y1="10.5" x2="29.75" y2="10.5" stroke="#E5E5EA" stroke-width="1.2"/>
+  <circle cx="7" cy="6.4" r="1.4" fill="#FF5F57"/>
+  <circle cx="11.2" cy="6.4" r="1.4" fill="#FEBC2E"/>
+  <circle cx="15.4" cy="6.4" r="1.4" fill="#28C840"/>
+  <line x1="10" y1="22.8" x2="16" y2="15.2" stroke="#0071E3" stroke-width="2" stroke-linecap="round"/>
+  <line x1="22" y1="22.8" x2="16" y2="15.2" stroke="#0071E3" stroke-width="2" stroke-linecap="round"/>
+  <line x1="10" y1="22.8" x2="22" y2="22.8" stroke="#0071E3" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="16" cy="15.2" r="2.8" fill="#0071E3"/>
+  <circle cx="10" cy="22.8" r="2.5" fill="#1D1D1F"/>
+  <circle cx="22" cy="22.8" r="2.5" fill="#0071E3"/>
+</svg>
